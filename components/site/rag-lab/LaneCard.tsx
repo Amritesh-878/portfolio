@@ -69,7 +69,7 @@ function Body({ lane, architecture, now, busy, onAsk }: LaneCardProps) {
       if (outcome.kind === 'local') {
         return (
           <div className="flex flex-col gap-1">
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-fd-foreground">
+            <p className="whitespace-pre-wrap break-words text-sm text-fd-foreground">
               {outcome.reason === 'injection'
                 ? INJECTION_REPLY
                 : outcome.answer}
@@ -103,15 +103,26 @@ function Body({ lane, architecture, now, busy, onAsk }: LaneCardProps) {
 
 export function LaneCard(props: LaneCardProps) {
   const { lane, architecture, label } = props;
+  const answered =
+    lane.state.phase === 'finished' && lane.state.outcome.kind === 'done';
+  // A finished answer carries its own padding, so the plain states match its left edge.
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-fd-border bg-fd-card/40 p-3">
-      <div className="flex items-baseline justify-between gap-2 font-mono text-xs text-fd-muted-foreground">
-        <span className="text-fd-primary">
-          {architecture?.name ?? lane.architecture}
-        </span>
-        {label ? <span>{label}</span> : null}
-      </div>
-      <Body {...props} />
+    <div className="flex min-w-0 flex-col gap-1">
+      {label ? (
+        <div className="px-3 font-mono text-xs text-fd-muted-foreground">
+          <span className="text-fd-primary">
+            {architecture?.name ?? lane.architecture}
+          </span>{' '}
+          · {label}
+        </div>
+      ) : null}
+      {answered ? (
+        <Body {...props} />
+      ) : (
+        <div className="px-3 py-2">
+          <Body {...props} />
+        </div>
+      )}
     </div>
   );
 }

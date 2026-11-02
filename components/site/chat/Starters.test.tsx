@@ -54,4 +54,16 @@ describe('Starters', () => {
     expect(bare).not.toContain('<p');
     expect(headed).toContain('>try one</p>');
   });
+
+  it('adds a tag to a question only when one is given', () => {
+    const html = renderToStaticMarkup(
+      <Starters
+        questions={QUESTIONS}
+        tags={['Corrective']}
+        onPick={() => undefined}
+      />,
+    );
+    expect(html).toContain('>Corrective</span>How does chunking work?');
+    expect(html.match(/<span/g)).toHaveLength(1);
+  });
 });

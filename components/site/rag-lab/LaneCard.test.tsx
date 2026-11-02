@@ -49,6 +49,7 @@ describe('LaneCard', () => {
     const html = render(finished({ kind: 'done', record: job.record }));
     expect(html).toContain('A golden record. [source: voyager-1]');
     expect(html).toContain('score 0.710');
+    expect(html).toContain('retrieval trace · Agentic · 1 chunk<');
     expect(html).toContain('trace of this answer');
     expect(html).toContain('None of it is a study result or a benchmark.');
     expect(html).toContain('5 model calls');
@@ -67,6 +68,31 @@ describe('LaneCard', () => {
     );
     expect(html).not.toContain('twin quip');
     expect(html).toContain(INJECTION_REPLY.slice(0, 40));
+  });
+
+  it('puts the chunks and the trace in one disclosure', () => {
+    const job = doneJob();
+    if (job.status !== 'done') throw new Error('fixture is not done');
+    const html = render(finished({ kind: 'done', record: job.record }));
+    expect(html.match(/<summary/g)).toHaveLength(2);
+    expect(html).toContain('raw trace fields');
+    expect(html).toContain('>1. </span>');
+  });
+
+  it('names the architecture above a compare lane only', () => {
+    const lane: Lane = { architecture: 'agentic', state: { phase: 'queued' } };
+    const labelled = renderToStaticMarkup(
+      <LaneCard
+        lane={lane}
+        architecture={AGENTIC}
+        now={0}
+        label="asked second"
+        busy={false}
+        onAsk={vi.fn()}
+      />,
+    );
+    expect(labelled).toContain('asked second');
+    expect(render(lane)).not.toContain('text-fd-primary');
   });
 
   it('explains a queued second lane', () => {

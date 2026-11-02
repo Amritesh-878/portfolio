@@ -16,6 +16,7 @@ interface OptionPickerProps {
   heading: string;
   triggerLabel: string;
   hint?: string;
+  valueLabel?: string;
 }
 
 export function OptionPicker({
@@ -25,6 +26,7 @@ export function OptionPicker({
   heading,
   triggerLabel,
   hint,
+  valueLabel,
 }: OptionPickerProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -61,7 +63,7 @@ export function OptionPicker({
         onClick={() => setOpen((prev) => !prev)}
         className="flex h-full items-center gap-1 rounded-full border border-fd-border px-3 font-mono text-xs text-fd-muted-foreground transition-colors hover:border-fd-primary/60 hover:text-fd-primary"
       >
-        {value}
+        {valueLabel ?? value}
         <svg
           aria-hidden="true"
           viewBox="0 0 12 12"

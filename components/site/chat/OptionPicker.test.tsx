@@ -28,4 +28,19 @@ describe('OptionPicker', () => {
     expect(html).not.toContain('role="listbox"');
     expect(html).not.toContain('shown in the panel');
   });
+
+  it('shows a display label on the trigger when one is given', () => {
+    const labelled = renderToStaticMarkup(
+      <OptionPicker
+        options={[{ id: 'crag', label: 'Corrective' }]}
+        value="crag"
+        valueLabel="Corrective"
+        onChange={() => undefined}
+        heading="architecture"
+        triggerLabel="Choose an architecture"
+      />,
+    );
+    expect(labelled).toMatch(/>Corrective<svg/);
+    expect(labelled).not.toMatch(/>crag<svg/);
+  });
 });

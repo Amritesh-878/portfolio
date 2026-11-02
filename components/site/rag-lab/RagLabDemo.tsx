@@ -58,8 +58,9 @@ interface PendingTurn {
 // The warm call is free and never charged, so a cold Space is re-checked for a few minutes, then left alone.
 const WARM_RECHECK_MS = 10_000;
 const WARM_RECHECKS = 18;
-// Phones see the first four starters; the samples modal holds the rest.
+// Five starters like the twin keep the input above the fold, four on phones; the samples modal holds the rest.
 const STARTERS_ON_PHONE = 4;
+const STARTERS_ON_DESKTOP = 5;
 
 const SPACE_DOWN: AskOutcome = {
   kind: 'unavailable',
@@ -68,7 +69,7 @@ const SPACE_DOWN: AskOutcome = {
 };
 
 const PILL =
-  'flex h-full items-center rounded-full border border-fd-border px-3 font-mono text-xs text-fd-muted-foreground transition-colors hover:border-fd-primary/60 hover:text-fd-primary';
+  'flex h-8 items-center rounded-full border border-fd-border px-3 font-mono text-xs text-fd-muted-foreground transition-colors hover:border-fd-primary/60 hover:text-fd-primary';
 
 function isReadyReply(body: unknown): boolean {
   return (
@@ -236,13 +237,19 @@ export function RagLabDemo() {
         ? describeOutcome(catalogState.outcome, 'The demo')
         : null;
     return (
-      <div className="rounded-xl border border-fd-border p-6 text-sm">
+      <div className="not-prose mb-2 mt-4 flex flex-col items-center p-4 pt-4 text-center sm:p-6 sm:pt-10">
         {copy === null ? (
-          <p className="text-fd-muted-foreground">Loading the architectures.</p>
+          <p className="text-sm text-fd-muted-foreground">
+            Loading the architectures.
+          </p>
         ) : (
-          <div className="flex flex-col gap-2" role="status">
-            <p className="font-medium text-fd-foreground">{copy.title}</p>
-            <p className="text-fd-muted-foreground">{copy.body}</p>
+          <div className="flex flex-col items-center gap-2" role="status">
+            <h2 className="font-mono text-lg font-medium text-fd-foreground">
+              {copy.title}
+            </h2>
+            <p className="max-w-md text-sm text-fd-muted-foreground">
+              {copy.body}
+            </p>
             {catalogState.status === 'error' &&
             canRetry(catalogState.outcome) ? (
               <button
@@ -251,7 +258,7 @@ export function RagLabDemo() {
                   setCatalogState({ status: 'loading' });
                   setCatalogAttempt((n) => n + 1);
                 }}
-                className="self-start rounded-full border border-fd-border px-4 py-1.5 font-mono text-xs text-fd-foreground hover:border-fd-primary/60 hover:text-fd-primary"
+                className="mt-2 rounded-full border border-fd-border px-4 py-1.5 font-mono text-xs text-fd-foreground hover:border-fd-primary/60 hover:text-fd-primary"
               >
                 try again
               </button>
@@ -338,65 +345,85 @@ export function RagLabDemo() {
     ask(input, lanesFor(current));
   };
 
-  const starters = architectures.filter((entry) => entry.samples.length > 0);
+  const starters = architectures.flatMap((entry) =>
+    entry.samples.length > 0
+      ? [
+          {
+            id: entry.id,
+            name: entry.name,
+            question: entry.samples[0].question,
+          },
+        ]
+      : [],
+  );
+  const onPhone = starters.slice(0, STARTERS_ON_PHONE);
+  const wider = starters.slice(STARTERS_ON_PHONE, STARTERS_ON_DESKTOP);
+  const pickStarter = (question: string) => {
+    const entry = starters.find((item) => item.question === question);
+    if (!entry) return;
+    choose(entry.id);
+    ask(question, lanesFor(entry.id));
+  };
 
   return (
-    <>
-      <div className="not-prose flex flex-col rounded-xl border border-fd-border">
-        {waking ? (
-          <p className="border-b border-fd-border px-4 py-2 text-xs text-fd-muted-foreground">
-            The demo backend is waking up. The first answer may take a little
-            longer than usual.
-          </p>
-        ) : null}
-
+    // The page renders this inside prose, and the modal sits outside the thread, so both opt out together.
+    <div className="not-prose">
+      <div
+        className={`mb-2 mt-4 flex flex-col ${
+          turns.length > 0
+            ? 'h-[calc(100dvh-16rem)] min-h-[460px] sm:h-[calc(100dvh-22rem)]'
+            : ''
+        }`}
+      >
         <div
           ref={threadRef}
           role="log"
           aria-label="Answers from the RAG Lab demo"
-          className={`p-4 sm:p-6 ${
-            turns.length > 0
-              ? 'h-[calc(100dvh-15rem)] min-h-[320px] overflow-y-auto sm:h-[calc(100dvh-26rem)] sm:min-h-[360px]'
-              : ''
-          }`}
+          className="flex-1 overflow-y-auto p-4 sm:p-6"
         >
           {turns.length === 0 ? (
-            <div className="flex flex-col items-center gap-4 text-center">
-              <p className="max-w-md text-sm text-fd-muted-foreground">
-                Pick a sample to send it to its architecture, or choose an
-                architecture below and type your own question.
-              </p>
-              <div className="grid w-full max-w-3xl grid-cols-1 justify-items-center gap-4 text-left sm:grid-cols-2">
-                {starters.map((entry, i) => (
-                  <div
-                    key={entry.id}
-                    className={`w-full max-w-md ${
-                      i >= STARTERS_ON_PHONE ? 'hidden sm:block' : ''
-                    }`}
-                  >
+            <div className="flex h-full flex-col items-center gap-6 pt-4 text-center sm:pb-10 sm:pt-10">
+              <div>
+                <h2 className="font-mono text-lg font-medium text-fd-foreground">
+                  Ask my RAG architectures
+                </h2>
+                <p className="mt-1 text-sm text-fd-muted-foreground">
+                  Each answers only from the same corpus, and shows the chunks
+                  and the steps behind its answer.
+                </p>
+              </div>
+              <div className="flex w-full max-w-md flex-col gap-2">
+                <Starters
+                  questions={onPhone.map((item) => item.question)}
+                  tags={onPhone.map((item) => item.name)}
+                  onPick={pickStarter}
+                />
+                {wider.length > 0 ? (
+                  <div className="hidden sm:block">
                     <Starters
-                      heading={entry.name}
-                      questions={[entry.samples[0].question]}
-                      onPick={(question) => {
-                        choose(entry.id);
-                        ask(question, lanesFor(entry.id));
-                      }}
+                      questions={wider.map((item) => item.question)}
+                      tags={wider.map((item) => item.name)}
+                      onPick={pickStarter}
                     />
                   </div>
-                ))}
+                ) : null}
               </div>
             </div>
           ) : (
-            <div className="mx-auto flex max-w-3xl flex-col gap-5">
+            <div className="mx-auto flex max-w-3xl flex-col gap-6">
               {turns.map((turn) => (
                 <div key={turn.id} className="flex flex-col gap-2">
-                  <div className="max-w-[85%] self-end whitespace-pre-wrap break-words rounded-lg bg-fd-primary/10 px-3 py-2 text-sm text-fd-foreground">
-                    {turn.question}
+                  <div className="flex justify-end">
+                    <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-lg bg-fd-primary/10 px-3 py-2 text-sm text-fd-foreground">
+                      {turn.question}
+                    </div>
                   </div>
                   <div
-                    className={`grid items-start gap-3 ${
-                      turn.lanes.length > 1 ? 'sm:grid-cols-2' : ''
-                    }`}
+                    className={
+                      turn.lanes.length > 1
+                        ? 'grid items-start gap-4 sm:grid-cols-2'
+                        : 'max-w-[85%]'
+                    }
                   >
                     {turn.lanes.map((lane, i) => (
                       <LaneCard
@@ -422,7 +449,7 @@ export function RagLabDemo() {
                       onClick={() =>
                         ask(followUp, [turn.lanes[0].architecture])
                       }
-                      className="self-start rounded-lg border border-fd-border px-3 py-2 text-left text-sm text-fd-muted-foreground transition-colors hover:border-fd-primary/60 hover:text-fd-primary"
+                      className="max-w-md self-start rounded-lg border border-fd-border px-4 py-2.5 text-left text-sm text-fd-muted-foreground transition-colors hover:border-fd-primary/60 hover:text-fd-primary"
                     >
                       <span className="block font-mono text-xs">
                         ask the follow-up, with this exchange as history
@@ -436,6 +463,13 @@ export function RagLabDemo() {
           )}
         </div>
 
+        {waking ? (
+          <p className="px-4 pb-2 text-xs text-fd-muted-foreground">
+            The demo backend is waking up. The first answer may take a little
+            longer than usual.
+          </p>
+        ) : null}
+
         <form
           onSubmit={onSubmit}
           className="relative flex flex-col gap-2 border-t border-fd-border p-3"
@@ -445,21 +479,22 @@ export function RagLabDemo() {
             {catalog.corpus_line}. A question outside it gets an honest &quot;I
             don&apos;t know&quot;.
           </p>
-          <div className="flex h-8 items-stretch gap-2 px-1">
-            <span className="self-center whitespace-nowrap font-mono text-xs text-fd-muted-foreground">
-              {/* Phones drop the verb so a compare row still fits on one line at 375px. */}
-              <span className="hidden sm:inline">answer </span>with
+          {/* Wraps instead of overflowing when two long names share a 375px row. */}
+          <div className="flex flex-wrap gap-x-2 gap-y-1 px-1">
+            <span className="flex h-8 items-center whitespace-nowrap font-mono text-xs text-fd-muted-foreground">
+              answer with
             </span>
             <OptionPicker
               options={pickerOptions(architectures)}
               value={current}
+              valueLabel={byId.get(current)?.name}
               onChange={choose}
               heading="Architecture"
               triggerLabel="Choose the architecture that answers"
             />
             {comparing && second !== null ? (
               <>
-                <span className="self-center font-mono text-xs text-fd-muted-foreground">
+                <span className="flex h-8 items-center font-mono text-xs text-fd-muted-foreground">
                   then
                 </span>
                 <OptionPicker
@@ -467,6 +502,7 @@ export function RagLabDemo() {
                     architectures.filter((entry) => entry.id !== current),
                   )}
                   value={second}
+                  valueLabel={byId.get(second)?.name}
                   onChange={setCompareWith}
                   heading="Compare with"
                   triggerLabel="Choose the second architecture"
@@ -536,6 +572,6 @@ export function RagLabDemo() {
           inputRef.current?.focus();
         }}
       />
-    </>
+    </div>
   );
 }
