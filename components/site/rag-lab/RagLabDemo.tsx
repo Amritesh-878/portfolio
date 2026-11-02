@@ -34,6 +34,7 @@ import {
   sessionReducer,
   takesHistory,
 } from '@/components/site/rag-lab/session';
+import { pickStarters } from '@/components/site/rag-lab/starters';
 import {
   type Architecture,
   type Catalog,
@@ -345,17 +346,7 @@ export function RagLabDemo() {
     ask(input, lanesFor(current));
   };
 
-  const starters = architectures.flatMap((entry) =>
-    entry.samples.length > 0
-      ? [
-          {
-            id: entry.id,
-            name: entry.name,
-            question: entry.samples[0].question,
-          },
-        ]
-      : [],
-  );
+  const starters = pickStarters(architectures, STARTERS_ON_DESKTOP);
   const onPhone = starters.slice(0, STARTERS_ON_PHONE);
   const wider = starters.slice(STARTERS_ON_PHONE, STARTERS_ON_DESKTOP);
   const pickStarter = (question: string) => {
