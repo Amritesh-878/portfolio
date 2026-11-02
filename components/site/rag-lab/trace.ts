@@ -54,6 +54,11 @@ function plural(n: number, word: string): string {
   return `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`;
 }
 
+// Agentic keeps each tool's own score, and lexical search scales BM25 to its best hit, so only there is it not a similarity.
+export function scoreLabel(architecture: string): string {
+  return architecture === 'agentic' ? 'score' : 'similarity';
+}
+
 export function formatScore(score: number): string {
   return score.toFixed(3);
 }
@@ -290,6 +295,11 @@ function agenticTrace(extras: Extras): TraceView {
       value: `${selected.length}${note}`,
     });
   }
+  items.push({
+    label: 'Scores',
+    value:
+      "each tool's own: cosine similarity for vector search and lookup, BM25 scaled to the call's best hit for lexical search",
+  });
   return { items, steps: records(extras.trace).map(agenticStep) };
 }
 

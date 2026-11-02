@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   formatScore,
+  scoreLabel,
   timingLine,
   traceView,
   usageLine,
@@ -28,8 +29,13 @@ function items(architecture: string, extras: Record<string, unknown>) {
 }
 
 describe('numbers of this one answer', () => {
-  it('formats similarity to three places', () => {
+  it('formats a score to three places', () => {
     expect(formatScore(0.71234)).toBe('0.712');
+  });
+
+  it('calls agentic scores scores, since lexical search is not a similarity', () => {
+    expect(scoreLabel('agentic')).toBe('score');
+    expect(scoreLabel('crag')).toBe('similarity');
   });
 
   it('counts calls and tokens with plurals', () => {
