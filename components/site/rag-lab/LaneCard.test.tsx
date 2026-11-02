@@ -47,7 +47,8 @@ describe('LaneCard', () => {
     const job = doneJob();
     if (job.status !== 'done') throw new Error('fixture is not done');
     const html = render(finished({ kind: 'done', record: job.record }));
-    expect(html).toContain('A golden record. [source: voyager-1]');
+    expect(html).toContain('A golden record. <span');
+    expect(html).toContain('source: </span>voyager-1</span>');
     expect(html).toContain('score 0.710');
     expect(html).toContain('retrieval trace · Agentic · 1 chunk<');
     expect(html).toContain('trace of this answer');

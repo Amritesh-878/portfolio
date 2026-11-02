@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import { ElkFlow } from '@/components/site/ElkFlow';
+import { splitCitations } from '@/components/site/rag-lab/citations';
 import { SHAPES } from '@/components/site/rag-lab/shapes';
 import {
   formatScore,
@@ -128,7 +129,19 @@ export function Answer({ record, architecture }: AnswerProps) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm text-fd-foreground">
-        {record.answer}
+        {splitCitations(record.answer).map((part, i) =>
+          part.kind === 'text' ? (
+            <Fragment key={i}>{part.text}</Fragment>
+          ) : (
+            <span
+              key={i}
+              className="mx-0.5 inline-block rounded border border-fd-border px-1 align-baseline font-mono text-[11px] leading-4 text-fd-muted-foreground"
+            >
+              <span className="sr-only">source: </span>
+              {part.id}
+            </span>
+          ),
+        )}
       </div>
       <details
         className="rounded-md border border-fd-border bg-fd-background/40 text-xs"
