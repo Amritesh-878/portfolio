@@ -410,6 +410,28 @@ describe('POST /api/rag-lab/ask forwarding', () => {
     },
   );
 
+  // A short wait fits the retry budget, so only the code check can stop a retry here.
+  it.each(['daily_cap', 'visitor_limit'])(
+    'forwards a %s with a short retry_after_s after one Space call',
+    async (code) => {
+      const refusal = spaceError(code, 'Refused.', 1);
+      const space = stubSpace({
+        '/architectures': withCatalog(),
+        '/ask': [
+          () => spaceJson(refusal, 429),
+          () => spaceJson(doneJob(), 200),
+        ],
+      });
+      const { ask } = await routes();
+
+      const res = await ask(askRequest(QUESTION));
+
+      expect(res.status).toBe(429);
+      expect(await res.json()).toEqual(refusal);
+      expect(space.calls('/ask')).toBe(1);
+    },
+  );
+
   it('answers space_unavailable when the Space cannot be reached', async () => {
     stubSpace({
       '/architectures': withCatalog(),
