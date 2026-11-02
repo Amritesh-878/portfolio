@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
+import { Starters } from '@/components/site/chat/Starters';
 import { ModelPicker } from '@/components/site/ModelPicker';
 import { isInjectionAttempt } from '@/lib/chat/injection';
 import type { ChatModelChoice } from '@/lib/chat/schema';
@@ -187,18 +188,10 @@ export function TwinChat() {
                 every answer.
               </p>
             </div>
-            <div className="flex w-full max-w-md flex-col gap-2">
-              {STARTERS.map((question) => (
-                <button
-                  key={question}
-                  type="button"
-                  onClick={() => void send(question)}
-                  className="rounded-lg border border-fd-border px-4 py-2.5 text-left text-sm text-fd-muted-foreground transition-colors hover:border-fd-primary/60 hover:text-fd-primary"
-                >
-                  {question}
-                </button>
-              ))}
-            </div>
+            <Starters
+              questions={STARTERS}
+              onPick={(question) => void send(question)}
+            />
           </div>
         ) : (
           <div className="mx-auto flex max-w-2xl flex-col gap-4">
