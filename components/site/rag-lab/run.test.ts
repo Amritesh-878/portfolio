@@ -186,6 +186,21 @@ describe('runAsk', () => {
     expect(pollCount()).toBe(1);
   });
 
+  it('sends no poll while the tab is hidden, and exactly one when it returns', async () => {
+    const { deps, pollCount } = fakeDeps({ ask: running(2), polls: [done] });
+    let reveal: () => void = () => undefined;
+    const hidden = new Promise<void>((resolve) => {
+      reveal = resolve;
+    });
+    deps.whenVisible = () => hidden;
+    const run = runAsk(INPUT, deps, signal());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(pollCount()).toBe(0);
+    reveal();
+    expect((await run).kind).toBe('done');
+    expect(pollCount()).toBe(1);
+  });
+
   it('shows a 404 poll as lost, not as a failure', async () => {
     const { deps } = fakeDeps({
       ask: running(),
