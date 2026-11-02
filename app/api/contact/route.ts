@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { clientIp } from '@/lib/client-ip';
 import { parseContactRequest, type ContactRequest } from '@/lib/contact/schema';
 import { contactRateLimit } from '@/lib/contact/rate-limit';
 
@@ -18,12 +19,6 @@ function json(data: unknown, status: number): Response {
       'cache-control': 'no-store',
     },
   });
-}
-
-function clientIp(request: Request): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  );
 }
 
 interface ContactEvent {

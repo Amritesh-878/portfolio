@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GoogleGenAI } from '@google/genai';
+import { clientIp } from '@/lib/client-ip';
 import { parseChatRequest } from '@/lib/chat/schema';
 import { rateLimit } from '@/lib/chat/rate-limit';
 import { injectionQuip, isInjectionAttempt } from '@/lib/chat/injection';
@@ -53,12 +54,6 @@ function jsonError(message: string, status: number): Response {
     status,
     headers: { 'content-type': 'application/json' },
   });
-}
-
-function clientIp(request: Request): string {
-  return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
-  );
 }
 
 function traceOf(results: ScoredChunk[]) {
