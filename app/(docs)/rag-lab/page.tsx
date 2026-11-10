@@ -5,13 +5,12 @@ import {
   DocsTitle,
 } from 'fumadocs-ui/layouts/notebook/page';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { RagLabDemo } from '@/components/site/rag-lab/RagLabDemo';
 
-// Unlisted: noindex here rather than a robots.txt Disallow, since a blocked crawler never reads the noindex.
 export const metadata: Metadata = {
   title: 'RAG Lab',
-  robots: { index: false, follow: false },
 };
 
 // Outside the page tree, so the breadcrumb and footer would be empty; the eyebrow copies the breadcrumb's look.
@@ -25,7 +24,12 @@ export default function RagLabPage() {
       footer={{ enabled: false }}
     >
       <div className="flex items-center gap-1.5 text-sm text-fd-muted-foreground">
-        <span className="truncate font-medium text-fd-primary">RAG Lab</span>
+        <Link
+          href="/projects/rag-lab"
+          className="truncate font-medium text-fd-primary hover:underline"
+        >
+          RAG Lab
+        </Link>
       </div>
       <DocsTitle>Demo</DocsTitle>
       <DocsDescription>
@@ -35,7 +39,8 @@ export default function RagLabPage() {
         <RagLabDemo />
         <p>
           This shows how each architecture works. It is not the study&apos;s
-          results, and it shows no evaluation scores.
+          results, and it shows no evaluation scores. How the study is designed,
+          and why, is in <Link href="/projects/rag-lab">the write-up</Link>.
         </p>
       </DocsBody>
     </DocsPage>
