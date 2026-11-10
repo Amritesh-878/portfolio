@@ -51,6 +51,13 @@ const PROJECTS: Project[] = [
     badge: '▸ live',
   },
   {
+    name: 'Adira Admissions',
+    blurb:
+      "The system Adira Academy runs its admissions on, replacing a process that used to be done by hand. Schools, organisations and families register a student and follow each round to a result, and staff manage registrations, rounds and emails from one console. I built both halves. It handles children's data, so the detail is on request.",
+    stack: ['Astro', 'TypeScript', 'FastAPI', 'Google APIs'],
+    locked: true,
+  },
+  {
     name: 'Wildfire Smoke Detection',
     blurb:
       'Term-long college research: we took SmokeyNet, a published wildfire smoke-detection model, got its codebase training on our own hardware, and tested our own improvement ideas against it, from background subtraction to captioning to anomaly detection. Clouds defeated most of them, and learning why was the point.',

@@ -127,6 +127,28 @@ keeps a rule that every published figure about students traces to a named source
 name or photograph ships without a recorded consent record. He does not discuss the school's
 enrolment figures or admissions internals publicly; those questions go to contact@amritesh.net.
 
+## Project: Adira Admissions
+
+Amritesh built the admissions portal Adira Academy uses to run its admissions, which replaced a
+process that had been done by hand. Schools, organisations and families use it to register a student
+and follow each round of selection through to a result. Staff use a separate console in the same
+system to manage registrations, the selection rounds and the emails that go out to families.
+Amritesh wrote the application, both the front end in Astro and TypeScript and the backend in Python
+with FastAPI, and he is the sole developer of both repositories. He designed the architecture, the
+database, the integrations, the security model, the tests and the documentation. Deployment and the
+infrastructure it runs on belong to someone else at the organisation, unlike Adira Academy's public
+website, which he owns end to end. It carries a large automated test suite, roughly 1,970 tests on
+the backend and 490 on the front end, plus an end to end suite that runs against a real backend.
+The system is live and in use for the current admissions cycle.
+
+It is a different product from Adira Exams. Students sit the entrance exam itself on the exam
+platform, and the admissions portal covers everything around it: registration, the follow up, the
+scheduling, the emails and the staff workflow.
+
+Because it handles children's personal data, Amritesh keeps the public detail at this level
+deliberately. He will not describe how any of it works in public, and questions beyond this go to
+contact@amritesh.net.
+
 ## Project: Cerberus
 
 Amritesh built Cerberus, a Windows terminal for running Claude Code, because the terminal he used
