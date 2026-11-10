@@ -78,6 +78,18 @@ interface Laid {
   edgeLabels: DrawLabel[];
 }
 
+const GROUP_LABEL_LINE = 16;
+const GROUP_BULLET_INDENT = 10;
+
+function groupLabelSize(label: string): { width: number; height: number } {
+  const lines = label.split('\n');
+  const longest = Math.max(...lines.map((l) => l.length), 1);
+  return {
+    width: Math.round(longest * 6.3) + GROUP_BULLET_INDENT + 24,
+    height: lines.length * GROUP_LABEL_LINE + 4,
+  };
+}
+
 function nodeSize(label: string): { width: number; height: number } {
   const lines = label.split('\n');
   const longest = Math.max(...lines.map((l) => l.length), 1);
@@ -144,8 +156,8 @@ async function layout(props: ElkFlowProps): Promise<Laid> {
     labels: [
       {
         text: g.label,
-        width: g.label.length * 6.6 + 14,
-        height: 18,
+        width: groupLabelSize(g.label).width,
+        height: groupLabelSize(g.label).height,
         layoutOptions: { 'elk.nodeLabels.placement': 'H_LEFT V_TOP INSIDE' },
       },
     ],
@@ -357,15 +369,19 @@ export function ElkFlow(props: ElkFlowProps) {
                 rx={4}
                 fill={CARD}
               />
-              <text
-                x={g.lx + g.lw / 2}
-                y={g.ly + g.lh / 2 + 4}
-                fontSize={11.5}
-                fontWeight={600}
-                textAnchor="middle"
-                fill={PRIMARY}
-              >
-                {g.label}
+              <text x={g.lx} y={g.ly + 11} fontSize={11.5} textAnchor="start">
+                {g.label.split('\n').map((line, li) => (
+                  <tspan
+                    key={li}
+                    x={li === 0 ? g.lx : g.lx + GROUP_BULLET_INDENT}
+                    dy={li === 0 ? 0 : GROUP_LABEL_LINE}
+                    fontSize={li === 0 ? 11.5 : 10.5}
+                    fontWeight={li === 0 ? 600 : 400}
+                    fill={li === 0 ? PRIMARY : MUTED}
+                  >
+                    {li === 0 ? line : `· ${line}`}
+                  </tspan>
+                ))}
               </text>
             </g>
           ))}

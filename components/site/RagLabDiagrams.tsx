@@ -2,20 +2,29 @@
 
 import { ElkFlow, type ElkFlowProps } from '@/components/site/ElkFlow';
 
+const BASE_LABEL = [
+  'Shared base, identical for all eight',
+  '90 articles in 3 domains, chunked 1,500 with 150 overlap',
+  'all-MiniLM-L6-v2 embeddings, cosine, one Chroma collection',
+  'k = 4 chunks, tagged with their source',
+  'gpt-oss-120b on Groq, temperature 0, one system prompt',
+].join('\n');
+
 const QUESTION_FLOW: ElkFlowProps = {
   direction: 'DOWN',
   groups: [
     { id: 'Arch', label: 'Differs per architecture' },
-    { id: 'Base', label: 'Shared base, identical for all eight' },
+    {
+      id: 'Base',
+      label: BASE_LABEL,
+    },
   ],
   nodes: [
     { id: 'Q', label: 'Your question' },
-    { id: 'Mech', label: "The architecture's\none mechanism", parent: 'Arch' },
     {
-      id: 'Fixed',
-      label:
-        'Same corpus and chunking\nSame embeddings and store\nSame model, same prompt',
-      parent: 'Base',
+      id: 'Mech',
+      label: 'What this architecture\nchanges',
+      parent: 'Arch',
     },
     {
       id: 'Index',
