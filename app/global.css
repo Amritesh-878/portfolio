@@ -19,6 +19,7 @@
   --color-fd-background: hsl(41, 34%, 92%);
   --color-fd-card: hsl(40, 30%, 88%);
   --color-fd-secondary: hsl(40, 26%, 85%);
+  --color-fd-muted: hsl(40, 26%, 86%);
   --color-fd-foreground: hsl(35, 22%, 11%);
   --color-fd-muted-foreground: hsl(36, 16%, 30%);
   --color-fd-border: hsl(38, 22%, 74%);
@@ -43,6 +44,7 @@
   --color-fd-background: hsl(30, 10%, 9%);
   --color-fd-card: hsl(30, 9%, 12%);
   --color-fd-secondary: hsl(30, 8%, 16%);
+  --color-fd-muted: hsl(30, 8%, 15%);
   --color-fd-foreground: hsl(40, 18%, 90%);
   --color-fd-muted-foreground: hsl(38, 8%, 60%);
   --color-fd-border: hsl(34, 10%, 24%);

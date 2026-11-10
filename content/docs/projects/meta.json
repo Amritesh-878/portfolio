@@ -2,9 +2,9 @@
   "title": "Projects",
   "pages": [
     "hunter-wumpus",
+    "rag-lab",
     "survey-intelligence",
     "student-learning-assistant",
-    "adira-exams",
-    "rag-lab"
+    "adira-exams"
   ]
 }

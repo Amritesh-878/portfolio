@@ -12,6 +12,12 @@ const QUESTION_FLOW: ElkFlowProps = {
     { id: 'Q', label: 'Your question' },
     { id: 'Mech', label: "The architecture's\none mechanism", parent: 'Arch' },
     {
+      id: 'Fixed',
+      label:
+        'Same corpus and chunking\nSame embeddings and store\nSame model, same prompt',
+      parent: 'Base',
+    },
+    {
       id: 'Index',
       label: 'Search one index\n90 articles, k = 4',
       parent: 'Base',
