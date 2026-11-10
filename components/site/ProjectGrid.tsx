@@ -66,6 +66,14 @@ const PROJECTS: Project[] = [
     badge: '▸ desktop app',
   },
   {
+    name: 'RAG Lab',
+    blurb:
+      'Eight retrieval architectures I built on one shared framework and compare on one corpus, so the architecture is the only thing that changes between them. The results are not out yet, but the demo is: anyone can ask all eight the same question and see what each one did differently.',
+    stack: ['Python', 'ChromaDB', 'Groq', 'FastAPI'],
+    href: '/projects/rag-lab',
+    badge: '▸ demo',
+  },
+  {
     name: 'Mental Health RAG Chatbot',
     blurb:
       'A retrieval-augmented chatbot over a mental-health corpus, returning grounded answers with citations.',
