@@ -44,6 +44,12 @@ import {
   isCatalog,
 } from '@/lib/rag-lab/schema';
 
+const LANE_FAILED: AskOutcome = {
+  kind: 'unavailable',
+  code: 'space_unavailable',
+  retryAfterS: null,
+};
+
 type CatalogState =
   | { status: 'loading' }
   | { status: 'ready'; catalog: Catalog }
@@ -202,32 +208,45 @@ export function RagLabDemo() {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
-      for (const [position, lane] of indices.entries()) {
-        const id = turn.architectures[lane];
-        const entry = catalog.architectures.find((item) => item.id === id);
-        const startedAt = Date.now();
-        dispatch({ type: 'start', turnId: turn.id, lane, at: startedAt });
-        setNow(startedAt);
-        const outcome = await runAsk(
-          {
-            architecture: id,
-            question: turn.question,
-            history: turn.history,
-            slowS: entry?.slow_s ?? 0,
-          },
-          browserDeps,
-          controller.signal,
-        );
-        if (outcome.kind === 'aborted') return;
-        dispatch({ type: 'finish', turnId: turn.id, lane, outcome });
-        if (!canContinue(outcome)) {
-          for (const rest of indices.slice(position + 1)) {
-            dispatch({ type: 'skip', turnId: turn.id, lane: rest });
+      let lastLane = indices[0] ?? 0;
+      try {
+        for (const [position, lane] of indices.entries()) {
+          lastLane = lane;
+          const id = turn.architectures[lane];
+          const entry = catalog.architectures.find((item) => item.id === id);
+          const startedAt = Date.now();
+          dispatch({ type: 'start', turnId: turn.id, lane, at: startedAt });
+          setNow(startedAt);
+          const outcome = await runAsk(
+            {
+              architecture: id,
+              question: turn.question,
+              history: turn.history,
+              slowS: entry?.slow_s ?? 0,
+            },
+            browserDeps,
+            controller.signal,
+          );
+          if (outcome.kind === 'aborted') return;
+          dispatch({ type: 'finish', turnId: turn.id, lane, outcome });
+          if (!canContinue(outcome)) {
+            for (const rest of indices.slice(position + 1)) {
+              dispatch({ type: 'skip', turnId: turn.id, lane: rest });
+            }
+            break;
           }
-          break;
         }
+      } catch {
+        // An unexpected throw must still land the lane, or it stays thinking and every control stays disabled.
+        dispatch({
+          type: 'finish',
+          turnId: turn.id,
+          lane: lastLane,
+          outcome: LANE_FAILED,
+        });
+      } finally {
+        if (abortRef.current === controller) abortRef.current = null;
       }
-      if (abortRef.current === controller) abortRef.current = null;
     },
     [],
   );
@@ -349,11 +368,12 @@ export function RagLabDemo() {
   const starters = pickStarters(architectures, STARTERS_ON_DESKTOP);
   const onPhone = starters.slice(0, STARTERS_ON_PHONE);
   const wider = starters.slice(STARTERS_ON_PHONE, STARTERS_ON_DESKTOP);
-  const pickStarter = (question: string) => {
-    const entry = starters.find((item) => item.question === question);
+  // Matched by position, not by text: two architectures can share a first sample question.
+  const pickStarterAt = (index: number) => {
+    const entry = starters[index];
     if (!entry) return;
     choose(entry.id);
-    ask(question, lanesFor(entry.id));
+    ask(entry.question, lanesFor(entry.id));
   };
 
   return (
@@ -387,14 +407,16 @@ export function RagLabDemo() {
                 <Starters
                   questions={onPhone.map((item) => item.question)}
                   tags={onPhone.map((item) => item.name)}
-                  onPick={pickStarter}
+                  onPick={(_question, index) => pickStarterAt(index)}
                 />
                 {wider.length > 0 ? (
                   <div className="hidden sm:block">
                     <Starters
                       questions={wider.map((item) => item.question)}
                       tags={wider.map((item) => item.name)}
-                      onPick={pickStarter}
+                      onPick={(_question, index) =>
+                        pickStarterAt(STARTERS_ON_PHONE + index)
+                      }
                     />
                   </div>
                 ) : null}

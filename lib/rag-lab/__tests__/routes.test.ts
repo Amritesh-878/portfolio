@@ -516,6 +516,25 @@ describe('POST /api/rag-lab/ask busy retry', () => {
     },
   );
 
+  it('still retries a busy that names no wait', async () => {
+    const space = stubSpace({
+      '/architectures': withCatalog(),
+      '/ask': [
+        () => spaceJson(spaceError('busy', 'Busy.', null), 429),
+        () => spaceJson(doneJob(), 200),
+      ],
+    });
+    const { ask } = await routes();
+
+    const pending = ask(askRequest(QUESTION));
+    await untilTimerPending();
+    await vi.advanceTimersByTimeAsync(5_000);
+    const res = await pending;
+
+    expect(res.status).toBe(200);
+    expect(space.calls('/ask')).toBe(2);
+  });
+
   it('forwards a busy whose wait would overrun maxDuration without retrying', async () => {
     const space = stubSpace({
       '/architectures': withCatalog(),

@@ -9,12 +9,15 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// A busy refusal that names no wait still earns its retry, so the wait falls back rather than the retry.
+const DEFAULT_BUSY_WAIT_S = 5;
+
 // Only busy is retried: it is refused before the Space reserves anything, while every other refusal will not change.
 function busyRetryAfterS(reply: SpaceReply<JobView>): number | null {
   if (reply.ok || reply.status !== 429 || reply.body.error.code !== 'busy') {
     return null;
   }
-  return reply.body.error.retry_after_s;
+  return reply.body.error.retry_after_s ?? DEFAULT_BUSY_WAIT_S;
 }
 
 export async function askAllowingOneBusy(

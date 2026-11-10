@@ -33,11 +33,19 @@ describe('Starters', () => {
     for (const question of QUESTIONS) expect(html).toContain(question);
   });
 
-  it('hands the clicked question to onPick', () => {
+  it('hands the clicked question and its position to onPick', () => {
     const onPick = vi.fn();
     const tree = Starters({ questions: QUESTIONS, onPick });
     buttonsOf(tree)[1]?.props.onClick();
-    expect(onPick).toHaveBeenCalledWith(QUESTIONS[1]);
+    expect(onPick).toHaveBeenCalledWith(QUESTIONS[1], 1);
+  });
+
+  it('keeps clicks apart when two questions read the same', () => {
+    const onPick = vi.fn();
+    const repeated = ['Same question?', 'Same question?'];
+    const tree = Starters({ questions: repeated, onPick });
+    buttonsOf(tree)[1]?.props.onClick();
+    expect(onPick).toHaveBeenCalledWith('Same question?', 1);
   });
 
   it('shows the heading only when one is given', () => {
