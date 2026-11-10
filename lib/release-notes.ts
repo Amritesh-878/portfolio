@@ -8,9 +8,18 @@ export interface Release {
   fixed?: string[];
 }
 
-export const CURRENT_VERSION = '1.5.0';
+export const CURRENT_VERSION = '1.6.0';
 
 export const RELEASES: Release[] = [
+  {
+    version: '1.6.0',
+    title: 'Same question, eight ways',
+    date: 'November 2026',
+    added: [
+      'RAG Lab, the study I am running on eight retrieval architectures built on one shared base, with a write-up of how it is designed and why each guard in the evaluation is there.',
+      'A demo where you can ask any of the eight a question and see the chunks it used and every step it took. It shows how each one works, not how well.',
+    ],
+  },
   {
     version: '1.5.0',
     title: 'A school site, and a terminal',
