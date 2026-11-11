@@ -257,22 +257,29 @@ async function layout(props: ElkFlowProps): Promise<Laid> {
   };
 }
 
+// A spread rebuilds the props object on every parent render, so the layout depends on this content key, not on object identity.
+export function diagramKey(props: ElkFlowProps): string {
+  return JSON.stringify(props);
+}
+
 function polyline(pts: Pt[]): string {
   return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
 }
 
 export function ElkFlow(props: ElkFlowProps) {
   const [laid, setLaid] = useState<Laid | null>(null);
+  const spec = diagramKey(props);
 
   useEffect(() => {
     let cancelled = false;
-    void layout(props).then((l) => {
+    // The key is a lossless serialization of ElkFlowProps, which holds only JSON data.
+    void layout(JSON.parse(spec) as ElkFlowProps).then((l) => {
       if (!cancelled) setLaid(l);
     });
     return () => {
       cancelled = true;
     };
-  }, [props]);
+  }, [spec]);
 
   if (!laid) {
     return (

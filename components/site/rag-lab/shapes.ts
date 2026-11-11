@@ -1,6 +1,5 @@
 import type { ElkFlowProps } from '@/components/site/ElkFlow';
 
-// Module-level constants: ElkFlow lays out again whenever its props object changes identity.
 const SIMPLE: ElkFlowProps = {
   nodes: [
     { id: 'q', label: 'Question' },
