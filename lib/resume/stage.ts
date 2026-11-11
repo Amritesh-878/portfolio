@@ -33,8 +33,9 @@ export class ResumeStage {
     this.host = host;
   }
 
-  async load(src: string, fitWidth: number): Promise<void> {
+  async load(src: string, fitWidth: number, scale: number): Promise<void> {
     this.fitWidth = fitWidth;
+    this.scale = scale;
     const pdfjs = await import('pdfjs-dist');
     // destroy() can only release a loader it can see, so a close during the import must stop here.
     if (this.destroyed) return;

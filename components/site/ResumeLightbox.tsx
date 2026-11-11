@@ -59,12 +59,9 @@ export function ResumeLightbox({
     let cancelled = false;
     const stage = new ResumeStage(host);
     stageRef.current = stage;
-    stage.load(src, scroll.clientWidth).then(
+    stage.load(src, scroll.clientWidth, scaleRef.current).then(
       () => {
-        if (cancelled) return;
-        setStatus('ready');
-        stage.applyScale(scaleRef.current);
-        void stage.redraw(scaleRef.current);
+        if (!cancelled) setStatus('ready');
       },
       () => {
         if (!cancelled) setStatus('failed');
