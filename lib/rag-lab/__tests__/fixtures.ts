@@ -41,6 +41,29 @@ export function catalogFixture(): Catalog {
   };
 }
 
+// Every question and follow-up the live GET /architectures offers, verbatim.
+export const SHIPPED_SAMPLE_QUESTIONS: readonly string[] = [
+  'When did the Juno spacecraft enter orbit around Jupiter?',
+  'Which organ makes insulin, and what does insulin do?',
+  'What is the Kepler space telescope?',
+  'What kind of planets was it looking for?',
+  'What does the spleen do?',
+  'Can a person live without it?',
+  'Why do autoencoders squeeze their input through a narrow middle layer?',
+  'Which spacecraft flew past the asteroids Gaspra and Ida on its way to Jupiter?',
+  'How do the eye and a convolutional network each pick out edges in an image?',
+  'What happens to human muscles and bones during a long stay on a space station?',
+  'What is k-means clustering?',
+  'Which rocket launched Cassini-Huygens, and what did the Huygens probe land on?',
+  'How do the liver and the kidneys each clean the blood?',
+  'What are the three modules of the Tiangong space station, and when was each launched?',
+  'How does a feature engineer choose which inputs a model should see?',
+  'What hormones does the endocrine system use to control growth?',
+  'What does the MOXIE experiment on the Perseverance rover do?',
+  'What is the Golden Record that the Voyager probes carry?',
+  'Which article mentions the vanishing gradient problem, and what causes it?',
+];
+
 export function runningJob(): JobView {
   return {
     job_id: JOB_ID,

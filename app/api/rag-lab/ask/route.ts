@@ -1,10 +1,11 @@
 import { isIP } from 'node:net';
-import { injectionQuip, isInjectionAttempt } from '@/lib/chat/injection';
+import { injectionQuip } from '@/lib/chat/injection';
 import { clientIp } from '@/lib/client-ip';
 import { askAllowingOneBusy } from '@/lib/rag-lab/ask';
 import { cachedCatalog } from '@/lib/rag-lab/catalog-cache';
 import { spaceConfig, visitorId } from '@/lib/rag-lab/client';
 import { errorResponse, forward, replyJson } from '@/lib/rag-lab/http';
+import { isDemoInjectionAttempt } from '@/lib/rag-lab/injection';
 import { metaAnswer } from '@/lib/rag-lab/meta';
 import { ragLabRateLimit } from '@/lib/rag-lab/rate-limit';
 import { type LocalAnswer, parseAskRequest } from '@/lib/rag-lab/schema';
@@ -38,12 +39,10 @@ export async function POST(request: Request): Promise<Response> {
     catalog.body.architectures.map((entry) => entry.id),
   );
   if (!parsed.ok) return errorResponse(parsed.code);
-  const { question, history } = parsed.value;
+  const { question } = parsed.value;
 
-  if (
-    isInjectionAttempt(question) ||
-    history?.some((turn) => isInjectionAttempt(turn.content))
-  ) {
+  // Only the new question is screened: history carries the model's own answers, which quote the corpus back.
+  if (isDemoInjectionAttempt(question)) {
     return localAnswer('injection', injectionQuip(Math.random()));
   }
   const meta = metaAnswer(question, catalog.body);
