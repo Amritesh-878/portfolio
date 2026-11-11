@@ -36,6 +36,8 @@ export class ResumeStage {
   async load(src: string, fitWidth: number): Promise<void> {
     this.fitWidth = fitWidth;
     const pdfjs = await import('pdfjs-dist');
+    // destroy() can only release a loader it can see, so a close during the import must stop here.
+    if (this.destroyed) return;
     pdfjs.GlobalWorkerOptions.workerSrc = WORKER_SRC;
     const loader = pdfjs.getDocument({ url: src });
     this.loader = loader;
