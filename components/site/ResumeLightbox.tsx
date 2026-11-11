@@ -24,7 +24,8 @@ import {
 const REDRAW_DELAY_MS = 160;
 const DOUBLE_TAP_MS = 300;
 const DOUBLE_TAP_SLOP_PX = 30;
-const FOCUSABLE = 'button, [tabindex="0"]';
+// A disabled zoom button is still a button, and wrapping onto one would focus nothing.
+const FOCUSABLE = 'button:not([disabled]), [tabindex="0"]';
 
 const CONTROL_CLASS =
   'rounded-md border border-neutral-700 bg-neutral-800 px-2.5 py-1.5 font-mono text-xs text-neutral-100 transition-colors hover:border-neutral-500 disabled:opacity-40';
