@@ -39,10 +39,16 @@ export async function POST(request: Request): Promise<Response> {
     catalog.body.architectures.map((entry) => entry.id),
   );
   if (!parsed.ok) return errorResponse(parsed.code);
-  const { question } = parsed.value;
+  const { question, history } = parsed.value;
 
-  // Only the new question is screened: history carries the model's own answers, which quote the corpus back.
-  if (isDemoInjectionAttempt(question)) {
+  // Assistant turns are never screened: they quote the corpus back, so a grounded answer would bounce the follow-up.
+  const screened = [
+    question,
+    ...(history ?? [])
+      .filter((turn) => turn.role === 'user')
+      .map((turn) => turn.content),
+  ];
+  if (screened.some(isDemoInjectionAttempt)) {
     return localAnswer('injection', injectionQuip(Math.random()));
   }
   const meta = metaAnswer(question, catalog.body);
