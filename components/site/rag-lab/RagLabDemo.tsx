@@ -162,20 +162,29 @@ export function RagLabDemo() {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let checks = 0;
+    // A dropped check is transient, so the chain keeps its remaining attempts rather than leaving "waking up" on screen.
+    const recheck = () => {
+      if (cancelled || checks >= WARM_RECHECKS) return;
+      checks += 1;
+      timer = setTimeout(check, WARM_RECHECK_MS);
+    };
     const check = () => {
       getJson('/api/rag-lab/warm')
         .then(({ status, body }) => {
+          if (cancelled) return;
           // A 503 here means not configured, which the catalog already explains.
-          if (cancelled || status !== 200) return;
+          if (status === 503) return;
+          if (status !== 200) {
+            recheck();
+            return;
+          }
           const isReady = isReadyReply(body);
           setReady(isReady);
-          if (!isReady && checks < WARM_RECHECKS) {
-            checks += 1;
-            timer = setTimeout(check, WARM_RECHECK_MS);
-          }
+          if (!isReady) recheck();
         })
         .catch((error: unknown) => {
           if (!(error instanceof TypeError)) throw error;
+          if (!cancelled) recheck();
         });
     };
     check();
