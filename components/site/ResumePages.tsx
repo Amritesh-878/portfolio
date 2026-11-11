@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { PDFDocumentLoadingTask } from 'pdfjs-dist';
 
 import { ResumeLightbox } from '@/components/site/ResumeLightbox';
 
@@ -31,17 +32,26 @@ export function ResumePages({ src }: { src: string }) {
   useEffect(() => {
     if (!isPhone) return;
 
-    let cancelled = false;
-    const canvases: HTMLCanvasElement[] = [];
+    const container = containerRef.current;
+    if (!container) return;
 
-    async function render() {
-      const container = containerRef.current;
-      if (!container) return;
+    let cancelled = false;
+    let loader: PDFDocumentLoadingTask | null = null;
+
+    const release = () => {
+      void loader?.destroy();
+      loader = null;
+    };
+
+    const render = async (): Promise<void> => {
       setStatus('rendering');
       try {
         const pdfjs = await import('pdfjs-dist');
+        if (cancelled) return;
         pdfjs.GlobalWorkerOptions.workerSrc = WORKER_SRC;
-        const doc = await pdfjs.getDocument({ url: src }).promise;
+        loader = pdfjs.getDocument({ url: src });
+        const doc = await loader.promise;
+        if (cancelled) return;
         const width = container.clientWidth;
         const ratio = Math.min(window.devicePixelRatio || 1, 3);
         const renderWidth = Math.min(
@@ -50,8 +60,9 @@ export function ResumePages({ src }: { src: string }) {
         );
 
         for (let number = 1; number <= doc.numPages; number += 1) {
-          if (cancelled) break;
+          if (cancelled) return;
           const page = await doc.getPage(number);
+          if (cancelled) return;
           const unscaled = page.getViewport({ scale: 1 });
           const viewport = page.getViewport({
             scale: renderWidth / unscaled.width,
@@ -68,21 +79,23 @@ export function ResumePages({ src }: { src: string }) {
             `Résumé of Amritesh Praveen, page ${number}`,
           );
           container.append(canvas);
-          canvases.push(canvas);
           await page.render({ canvas, canvasContext: context, viewport })
             .promise;
         }
         if (!cancelled) setStatus('ready');
       } catch {
         if (!cancelled) setStatus('failed');
+      } finally {
+        release();
       }
-    }
+    };
 
     void render();
 
     return () => {
       cancelled = true;
-      for (const canvas of canvases) canvas.remove();
+      container.replaceChildren();
+      release();
     };
   }, [src, isPhone]);
 
