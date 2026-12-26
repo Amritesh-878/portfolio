@@ -67,7 +67,7 @@ const PROJECTS: Project[] = [
   {
     name: 'Cerberus',
     blurb:
-      'A desktop terminal I built for running Claude Code, because the one I was using got slow with a lot of tabs open. It runs several of my own accounts side by side, chats come back after a crash, and a message from one chat to another waits for me to approve it. Free and open source, on Windows with macOS and Linux previews.',
+      'A desktop terminal I built for running Claude Code, because the one I was using got slow with a lot of tabs open. It runs several of my own accounts side by side, and a chat can only write to one on another account once I approve it. The website has a working demo: press the keys, crash it, and watch everything come back. Free and open source, on Windows with macOS and Linux previews.',
     stack: ['Tauri 2', 'Rust', 'TypeScript', 'xterm.js'],
     href: 'https://cerberus.amritesh.net',
     badge: '▸ desktop app',
