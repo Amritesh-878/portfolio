@@ -151,14 +151,24 @@ contact@amritesh.net.
 
 ## Project: Cerberus
 
-Amritesh built Cerberus, a Windows terminal for running Claude Code, because the terminal he used
-was slow on his laptop with many tabs open. It is a desktop app made with Tauri 2, Rust and
-TypeScript, and it uses xterm.js for the terminal itself. Its main idea is that a chat should never
-be lost: tabs are saved per project folder, and after a restart or a crash each Claude Code chat
-resumes where it stopped. A sidebar shows which chats are working, which are waiting for a reply and
-which are paused until a usage reset, and a cerberus open command jumps to a tab from any shell.
-Version 0.1.0 runs on Windows only, and a macOS build is planned next. The code is open source under
-the MIT licence at https://github.com/Amritesh-878/Cerberus.
+Amritesh built Cerberus, a desktop terminal for running Claude Code, because the terminal he used
+was slow on his laptop with many tabs open. It is made with Tauri 2, Rust and TypeScript, and it
+uses xterm.js for the terminal itself. It runs several of his own Claude Code accounts side by side,
+so work and personal chats stay apart, and it can also open Antigravity CLI, Codex CLI or a plain
+shell in a tab.
+
+Its main idea is that a chat should never be lost: tabs are saved per project folder, and after a
+restart or a crash each chat resumes where it stopped. A sidebar shows which chats are working and
+which are waiting for a reply, and one search covers the chats in every folder. A chat can write to
+a chat on another of his accounts, but every message stops at him first to edit, approve or reject.
+Services keep dev servers and tunnels running without a tab. There is no Cerberus server, no
+telemetry and no account to make.
+
+Version 1.2.0 came out in December 2026 for Windows, with previews for macOS on Apple silicon and
+for Linux. It is free and open source under the MIT licence. The website, with a demo to try, is
+https://cerberus.amritesh.net, the guide is https://cerberus.amritesh.net/guide/ and the code is at
+https://github.com/Amritesh-878/Cerberus. It is an independent project, not made or endorsed by
+Anthropic, Google or OpenAI.
 
 ## Project: Mental Health RAG Chatbot
 
