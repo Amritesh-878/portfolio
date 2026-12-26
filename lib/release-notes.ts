@@ -8,9 +8,17 @@ export interface Release {
   fixed?: string[];
 }
 
-export const CURRENT_VERSION = '1.6.0';
+export const CURRENT_VERSION = '1.6.1';
 
 export const RELEASES: Release[] = [
+  {
+    version: '1.6.1',
+    title: 'Cerberus gets a website',
+    date: 'December 2026',
+    changed: [
+      'The Cerberus card opens its new website, which has a working demo and a guide. The terminal now runs on macOS and Linux too, as previews.',
+    ],
+  },
   {
     version: '1.6.0',
     title: 'Same question, eight ways',
